@@ -1,0 +1,50 @@
+import { createClient } from "@supabase/supabase-js";
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    return res.status(500).json({
+      error: "Supabase is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY."
+    });
+  }
+
+  const name = String(req.body?.name || "").trim();
+  const sidRaw = String(req.body?.sid || "").trim();
+  const description = String(req.body?.activity || req.body?.description || "").trim();
+
+  if (!name || !sidRaw) {
+    return res.status(400).json({ error: "Name and Student ID are required." });
+  }
+
+  if (!/^\d+$/.test(sidRaw)) {
+    return res.status(400).json({ error: "Student ID must be numeric." });
+  }
+
+  const sid = Number(sidRaw);
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+  try {
+    const { data, error } = await supabase
+      .from("checkins")
+      .insert([{ sid, name, description: description || null }])
+      .select();
+
+    if (error) {
+      return res.status(500).json({ error: error.message || "Failed to save check-in." });
+    }
+
+    return res.status(201).json({ data });
+  } catch (error) {
+    return res.status(500).json({
+      error: `Supabase request failed: ${error?.message || "Unknown network error"}`
+    });
+  }
+}
+

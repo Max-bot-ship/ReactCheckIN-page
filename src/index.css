@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .form-input {
+    @apply w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 placeholder-slate-400 shadow-sm transition;
+    @apply focus:border-slate-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-slate-200;
+  }
+}
