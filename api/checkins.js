@@ -4,13 +4,11 @@ function cleanEnv(value) {
 }
 
 const SUPABASE_URL = cleanEnv(
-  process.env.SUPABASE_URL ||
-    process.env.STORAGE_SUPABASE_URL ||
-    process.env.NEXT_PUBLIC_SUPABASE_URL
+  process.env.SUPABASE_URL
 );
 
 const SUPABASE_SERVICE_ROLE_KEY = cleanEnv(
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.STORAGE_SUPABASE_SERVICE_ROLE_KEY
+  process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
 export default async function handler(req, res) {
