@@ -1,5 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
-
 function cleanEnv(value) {
   if (!value) return "";
   return String(value).trim().replace(/^["']|["']$/g, "");
@@ -51,22 +49,41 @@ export default async function handler(req, res) {
   }
 
   const sid = Number(sidRaw);
-  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+  const restUrl = `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/checkins`;
 
   try {
-    const { data, error } = await supabase
-      .from("checkins")
-      .insert([{ sid, name, description: description || null }])
-      .select();
+    const upstream = await fetch(restUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify([{ sid, name, description: description || null }])
+    });
 
-    if (error) {
-      return res.status(500).json({ error: error.message || "Failed to save check-in." });
+    const text = await upstream.text();
+    let parsed = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = { raw: text };
     }
 
-    return res.status(201).json({ data });
+    if (!upstream.ok) {
+      return res.status(500).json({
+        error: "Supabase insert failed.",
+        upstream_status: upstream.status,
+        details: parsed
+      });
+    }
+
+    return res.status(201).json({ data: parsed });
   } catch (error) {
     return res.status(500).json({
-      error: `Supabase request failed: ${error?.message || "Unknown network error"}`
+      error: `Supabase request failed: ${error?.message || "Unknown network error"}`,
+      hint: "Check SUPABASE_URL host and key values in Vercel env."
     });
   }
 }
