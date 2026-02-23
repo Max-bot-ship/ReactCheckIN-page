@@ -1,3 +1,4 @@
+
 function cleanEnv(value) {
   if (!value) return "";
   return String(value).trim().replace(/^["']|["']$/g, "");

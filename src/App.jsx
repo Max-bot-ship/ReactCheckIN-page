@@ -1,3 +1,4 @@
+//Saved on local until sent to database.
 import { useState } from "react";
 
 export default function App() {
@@ -7,21 +8,26 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
 
+  //Sync submit function
   async function handleSubmit(event) {
     event.preventDefault();
 
+    //Data needs to look pretty for database.
     const trimmedName = name.trim();
     const trimmedSid = sid.trim();
     const trimmedActivity = activity.trim();
 
+    //If not entered please enter
     if (!trimmedName || !trimmedSid || !trimmedActivity) {
       setStatus({ type: "error", message: "Name, Student ID, and activity are required." });
       return;
     }
 
+    //Submit
     setIsSubmitting(true);
     setStatus({ type: "", message: "" });
 
+    //Fetch API
     try {
       const response = await fetch("/api/checkins", {
         method: "POST",
@@ -31,12 +37,16 @@ export default function App() {
         body: JSON.stringify({ name: trimmedName, sid: trimmedSid, activity: trimmedActivity })
       });
 
+      //Needs dependency
       const payload = await response.json();
 
+      // Error catch
       if (!response.ok) {
         throw new Error(payload.error || "Failed to submit check-in.");
       }
 
+      //Good Job you entered your name.
+      //Send information into const.
       setStatus({ type: "success", message: "Check-in saved successfully." });
       setName("");
       setSid("");
@@ -48,6 +58,7 @@ export default function App() {
     }
   }
 
+  //UI Parts
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900">
       <div className="mx-auto max-w-xl rounded-2xl bg-white p-8 shadow-lg ring-1 ring-slate-200">
@@ -118,7 +129,7 @@ export default function App() {
 
           <div className="mt-8 grid gap-3">
             <button
-              type="submit"
+              type="Check-in"
               disabled={isSubmitting}
               className="rounded-xl bg-slate-900 px-4 py-2.5 font-medium text-white shadow-sm transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
